@@ -1,26 +1,419 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: #1b1916;
+  --color-muted: #6d6963;
+  --color-line: #e4e1dc;
+  --color-cream: #fbf1e4;
+  --color-gilt: #b98a45;
+  --font-sans: var(--font-jost), "Century Gothic", sans-serif;
+  --ease-silk: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
+  }
+  body {
+    background: #fff;
+    color: var(--color-ink);
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .shell {
+    width: min(100% - 2rem, 92rem);
+    margin-inline: auto;
+  }
+  @media (min-width: 64rem) {
+    .shell {
+      width: min(100% - 6.5rem, 92rem);
+    }
+  }
+  .eyebrow {
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+  }
+  .section-title {
+    font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem);
+    line-height: 1.2;
+  }
+
+  /* ---------- Header ---------- */
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    height: 4.5rem;
+    padding-inline: clamp(0.25rem, 2.4vw, 2rem);
+    background: #fff;
+    color: var(--color-ink);
+  }
+  .nav-button,
+  .icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    transition: opacity 0.3s;
+  }
+  .nav-button:hover,
+  .icon-button:hover {
+    opacity: 0.6;
+  }
+  .wordmark {
+    display: block;
+    flex: none;
+    font-size: clamp(1.35rem, 1rem + 1.2vw, 1.9rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    margin-right: -0.08em;
+    white-space: nowrap;
+  }
+  .wordmark span {
+    display: inline-block;
+    animation: letter-in 1.5s var(--ease-silk) both;
+  }
+  .bag-count {
+    position: absolute;
+    top: 0.3rem;
+    right: 0.15rem;
+    display: grid;
+    place-items: center;
+    min-width: 1.05rem;
+    height: 1.05rem;
+    border-radius: 1rem;
+    background: var(--color-ink);
+    color: #fff;
+    font-size: 0.68rem;
+    animation: pop 0.5s var(--ease-silk);
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    height: 100svh;
+    min-height: 34rem;
+    overflow: hidden;
+    background: #a97a3c;
+    color: #fff;
+  }
+  .hero-image {
+    animation: settle 2.8s var(--ease-silk) both;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    /* Multiply keeps the golden light saturated while darkening it enough for white type. */
+    background: linear-gradient(to top, #5a3216, #c08a4e 48%, #c99a62);
+    mix-blend-mode: multiply;
+  }
+  .hero-copy {
+    position: absolute;
+    inset: auto 1rem clamp(2.5rem, 8svh, 5rem);
+    z-index: 1;
+    text-align: center;
+    animation: rise 1.6s 0.9s var(--ease-silk) both;
+  }
+
+  /* ---------- Links and buttons ---------- */
+  .text-link {
+    display: inline-block;
+    padding-block: 0.35rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+    transition: text-underline-offset 0.4s var(--ease-silk);
+  }
+  .text-link:hover {
+    text-underline-offset: 0.55em;
+  }
+  .underline-grow {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    padding-bottom: 0.2rem;
+    transition: background-size 0.6s var(--ease-silk);
+  }
+  :is(a:hover, a:focus-visible) > .underline-grow {
+    background-size: 100% 1px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0.5rem 2rem;
+    border: 1px solid var(--color-ink);
+    border-radius: 3rem;
+    transition:
+      background-color 0.4s,
+      color 0.4s;
+  }
+  .pill:hover {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .footer-link {
+    display: block;
+    padding-block: 0.4rem;
+  }
+  .menu-link {
+    padding-block: 0.7rem;
+    font-size: 1.75rem;
+    transition: translate 0.5s var(--ease-silk);
+  }
+  .menu-link:hover {
+    translate: 0.6rem 0;
+  }
+
+  /* ---------- Sections ---------- */
+  .corner {
+    position: absolute;
+    width: clamp(4.5rem, 11vw, 10rem);
+    color: var(--color-gilt);
+    opacity: 0.55;
+  }
+  .banner {
+    position: relative;
+    height: clamp(20rem, 57vw, 92svh);
+    overflow: hidden;
+    background: #4a2c1e;
+  }
+  .product-image {
+    transition: scale 1.4s var(--ease-silk);
+  }
+  .product:hover .product-image {
+    scale: 1.05;
+  }
+  .quick-add {
+    position: absolute;
+    inset: auto 0.6rem 0.6rem;
+    height: 2.75rem;
+    background: #fff;
+    transition:
+      opacity 0.4s,
+      translate 0.6s var(--ease-silk),
+      background-color 0.3s,
+      color 0.3s;
+  }
+  .quick-add:hover {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  /* Touch screens have no hover: show a compact plus that leaves the product visible. */
+  @media (hover: none) {
+    .quick-add {
+      left: auto;
+      width: 2.75rem;
+      border-radius: 50%;
+      font-size: 0;
+    }
+    .quick-add::before {
+      content: "+";
+      font-size: 1.4rem;
+    }
+  }
+  @media (hover: hover) {
+    .quick-add {
+      opacity: 0;
+      translate: 0 0.8rem;
+    }
+    .product:is(:hover, :focus-within) .quick-add {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  .footer-mark {
+    display: inline-block;
+    font-size: 15vw;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    margin-right: -0.06em;
+    white-space: nowrap;
+  }
+
+  /* ---------- Drawers ---------- */
+  .drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(100vw, 29rem);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    overscroll-behavior: contain;
+    background: #fff;
+    color: var(--color-ink);
+    translate: 100% 0;
+    transition:
+      translate 0.65s var(--ease-silk),
+      overlay 0.65s allow-discrete,
+      display 0.65s allow-discrete;
+  }
+  .drawer[data-side="left"] {
+    inset: 0 auto 0 0;
+    translate: -100% 0;
+  }
+  .drawer[open] {
+    translate: 0 0;
+  }
+  .drawer::backdrop {
+    background: rgb(27 20 12 / 0.45);
+    opacity: 0;
+    transition:
+      opacity 0.5s,
+      overlay 0.65s allow-discrete,
+      display 0.65s allow-discrete;
+  }
+  .drawer[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .drawer[open] {
+      translate: 100% 0;
+    }
+    .drawer[data-side="left"][open] {
+      translate: -100% 0;
+    }
+    .drawer[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+/* ---------- Scroll-linked motion ----------
+   Driven by the scroll position in CSS. Browsers without support get the finished state. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The logo opens the page at full size, then travels up into the header. */
+    .wordmark {
+      animation: dock linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 62svh;
+    }
+    .site-header {
+      animation: header-fill linear both;
+      animation-timeline: scroll(root);
+      animation-range: 50svh 68svh;
+    }
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    .banner-image {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+    .emblem {
+      animation: turn linear both;
+      animation-timeline: view();
+    }
+    .footer-mark {
+      animation: widen linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes dock {
+  from {
+    transform: translateY(40svh) scale(var(--wordmark-scale, 5));
+  }
+  to {
+    transform: none;
+  }
+}
+@media (max-width: 40rem) {
+  .wordmark {
+    --wordmark-scale: 2.5;
+  }
+}
+@keyframes header-fill {
+  from {
+    background: transparent;
+    color: #fff;
+  }
+  to {
+    background: #fff;
+    color: var(--color-ink);
+  }
+}
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+  }
+}
+@keyframes settle {
+  from {
+    scale: 1.12;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 2.5rem;
+  }
+}
+@keyframes drift {
+  from {
+    transform: scale(1.16) translateY(-5%);
+  }
+  to {
+    transform: scale(1.16) translateY(5%);
+  }
+}
+@keyframes turn {
+  from {
+    rotate: -90deg;
+  }
+  to {
+    rotate: 90deg;
+  }
+}
+@keyframes widen {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+@keyframes pop {
+  from {
+    scale: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
 }
