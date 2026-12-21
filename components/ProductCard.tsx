@@ -1,37 +1,74 @@
 "use client";
 
 import Image from "next/image";
+import { useRef, useState } from "react";
 import { formatPrice, type Product } from "@/lib/catalog";
-import { HeartIcon } from "./icons";
+import { ChevronIcon, HeartIcon } from "./icons";
 import { useShop } from "./Shop";
 
-export function ProductCard({ product }: { product: Product }) {
+/**
+ * Hovering fades from the studio shot to the styled shot; the arrows step through every photo.
+ * Touch screens swipe instead.
+ */
+export function ProductCard({ product, overlay = false }: { product: Product; overlay?: boolean }) {
   const { wishes, toggleWish, changeQuantity, open } = useShop();
+  const [shown, setShown] = useState(0);
+  const touchStart = useRef(0);
   const wished = wishes.includes(product.id);
+  const label = `${product.name}, ${product.colour}`;
+  const step = (by: number) => setShown((i) => (i + by + product.images.length) % product.images.length);
+
+  const details = (
+    <div className="product-info" data-hidden={overlay && shown > 0}>
+      {overlay && product.tag && <p className="text-muted">{product.tag}</p>}
+      <h3>{product.name}</h3>
+      <p className="text-muted tabular-nums">{formatPrice(product.price)}</p>
+    </div>
+  );
 
   return (
-    <article className="product reveal">
-      <div className="relative aspect-4/5 overflow-hidden bg-[#ebeae8]">
-        <Image
-          src={product.image}
-          alt={product.alt}
-          fill
-          sizes="(min-width: 1024px) 23vw, 46vw"
-          className="product-image object-cover"
-        />
+    <article className="product reveal" data-overlay={overlay}>
+      <div
+        className="product-stage"
+        onPointerEnter={(e) => e.pointerType === "mouse" && setShown(1)}
+        onPointerLeave={(e) => e.pointerType === "mouse" && setShown(0)}
+        onTouchStart={(e) => { touchStart.current = e.touches[0].clientX; }}
+        onTouchEnd={(e) => {
+          const moved = e.changedTouches[0].clientX - touchStart.current;
+          if (Math.abs(moved) > 40) step(moved < 0 ? 1 : -1);
+        }}
+      >
+        {product.images.map((src, i) => (
+          <Image
+            key={src}
+            src={src}
+            alt={i === 0 ? product.alt : ""}
+            fill
+            sizes="(min-width: 1024px) 25vw, 50vw"
+            className="product-image"
+            data-shown={i === shown}
+          />
+        ))}
+        {overlay && details}
         <button
           type="button"
-          className="icon-button absolute top-1 right-1"
+          className="icon-button absolute top-1 right-1 z-2"
           aria-pressed={wished}
-          aria-label={`Save ${product.name} to wishlist`}
+          aria-label={`Save ${label} to wishlist`}
           onClick={() => toggleWish(product.id)}
         >
           <HeartIcon filled={wished} />
         </button>
+        <button type="button" className="product-arrow left-0" aria-label={`Previous photo of ${label}`} onClick={() => step(-1)}>
+          <ChevronIcon className="rotate-180" />
+        </button>
+        <button type="button" className="product-arrow right-0" aria-label={`Next photo of ${label}`} onClick={() => step(1)}>
+          <ChevronIcon />
+        </button>
         <button
           type="button"
           className="quick-add"
-          aria-label={`Add ${product.name} to bag`}
+          aria-label={`Add ${label} to bag`}
           onClick={() => {
             changeQuantity(product.id, 1);
             open("bag");
@@ -40,8 +77,7 @@ export function ProductCard({ product }: { product: Product }) {
           Add to bag
         </button>
       </div>
-      <h3 className="mt-3 text-[0.95rem]">{product.name}</h3>
-      <p className="text-[0.95rem] text-muted tabular-nums">{formatPrice(product.price)}</p>
+      {!overlay && details}
     </article>
   );
 }

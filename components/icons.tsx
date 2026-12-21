@@ -20,6 +20,9 @@ const Icon = ({ children, ...props }: SVGProps<SVGSVGElement>) => (
 export const MenuIcon = () => <Icon><path d="M4 7h16M4 12h16M4 17h16" /></Icon>;
 export const SearchIcon = () => <Icon><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 5 5" /></Icon>;
 export const CloseIcon = () => <Icon><path d="m5 5 14 14M19 5 5 19" /></Icon>;
+export const ChevronIcon = ({ className }: { className?: string }) => <Icon className={className}><path d="m9 5 7 7-7 7" /></Icon>;
+export const FilterIcon = () => <Icon><path d="M4 8h8M18 8h2M4 16h2M12 16h8" /><circle cx="15" cy="8" r="2.5" /><circle cx="9" cy="16" r="2.5" /></Icon>;
+export const AccountIcon = () => <Icon><circle cx="12" cy="8" r="3.75" /><path d="M4.5 20c.6-4 3.6-6 7.5-6s6.9 2 7.5 6" /></Icon>;
 export const BagIcon = () => <Icon><path d="M5 8.5h14V20H5zM8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5" /></Icon>;
 export const HeartIcon = ({ filled = false }: { filled?: boolean }) => (
   <Icon fill={filled ? "currentColor" : "none"}>

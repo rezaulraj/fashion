@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Jost } from "next/font/google";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { ShopProvider } from "@/components/Shop";
 import { HOUSE } from "@/lib/catalog";
 import "./globals.css";
 
@@ -12,8 +15,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${jost.variable} antialiased`}>
-      <body>{children}</body>
+    <html lang="en" id="top" data-scroll-behavior="smooth" className={`${jost.variable} antialiased`}>
+      <body>
+        <ShopProvider>
+          <Header />
+          {children}
+          <Footer />
+        </ShopProvider>
+      </body>
     </html>
   );
 }

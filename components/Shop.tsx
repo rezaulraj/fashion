@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 
-type Panel = "menu" | "search" | "wishlist" | "bag" | null;
+type Panel = "menu" | "search" | "wishlist" | "account" | "bag" | null;
 
 type Shop = {
   bag: Record<string, number>;

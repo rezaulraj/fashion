@@ -1,18 +1,21 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { allProducts, BRAND, formatPrice, navigation, type Product } from "@/lib/catalog";
 import { Drawer } from "./Drawer";
-import { BagIcon, HeartIcon, MenuIcon, SearchIcon } from "./icons";
+import { AccountIcon, BagIcon, HeartIcon, MenuIcon, SearchIcon } from "./icons";
 import { useShop } from "./Shop";
 
 function Row({ product, children }: { product: Product; children?: ReactNode }) {
   return (
     <li className="flex gap-4 border-b border-line py-4">
-      <Image src={product.image} alt={product.alt} width={88} height={110} className="h-[110px] w-[88px] object-cover" />
+      <Image src={product.images[0]} alt={product.alt} width={88} height={110} className="h-[110px] w-[88px] object-cover" />
       <div className="flex flex-1 flex-col">
         <span>{product.name}</span>
+        <span className="text-muted capitalize">{product.colour}</span>
         <span className="text-muted">{formatPrice(product.price)}</span>
         <div className="mt-auto">{children}</div>
       </div>
@@ -23,6 +26,7 @@ function Row({ product, children }: { product: Product; children?: ReactNode }) 
 export function Header() {
   const { bag, wishes, panel, open, changeQuantity, toggleWish } = useShop();
   const [query, setQuery] = useState("");
+  const pathname = usePathname();
   const close = () => open(null);
 
   const count = Object.values(bag).reduce((a, b) => a + b, 0);
@@ -30,7 +34,7 @@ export function Header() {
   const total = bagged.reduce((sum, p) => sum + p.price * bag[p.id], 0);
   const wished = allProducts.filter((p) => wishes.includes(p.id));
   const q = query.trim().toLowerCase();
-  const results = allProducts.filter((p) => `${p.name} ${p.alt}`.toLowerCase().includes(q));
+  const results = allProducts.filter((p) => `${p.name} ${p.type} ${p.alt}`.toLowerCase().includes(q));
 
   const addButton = (p: Product) => (
     <button type="button" className="text-link" onClick={() => changeQuantity(p.id, 1)}>
@@ -40,7 +44,7 @@ export function Header() {
 
   return (
     <>
-      <header className="site-header">
+      <header className="site-header" data-home={pathname === "/"}>
         <div className="flex flex-1 items-center sm:gap-4">
           <button type="button" className="nav-button" onClick={() => open("menu")} aria-label="Menu">
             <MenuIcon />
@@ -52,18 +56,21 @@ export function Header() {
           </button>
         </div>
 
-        <a href="#top" className="wordmark" aria-label={`${BRAND}, back to top`}>
+        <Link href="/" className="wordmark" aria-label={`${BRAND} home`}>
           {[...BRAND].map((letter, i) => (
             <span key={i} aria-hidden="true" style={{ animationDelay: `${150 + i * 90}ms` }}>
               {letter}
             </span>
           ))}
-        </a>
+        </Link>
 
-        <div className="flex flex-1 items-center justify-end sm:gap-3">
-          <a href="#contact" className="nav-button max-md:hidden">Contact us</a>
+        <div className="header-actions flex flex-1 items-center justify-end">
+          <a href="#contact" className="nav-button mr-2 max-md:hidden">Contact us</a>
           <button type="button" className="nav-button" onClick={() => open("wishlist")} aria-label={`Wishlist, ${wishes.length} saved`}>
             <HeartIcon filled={wishes.length > 0} />
+          </button>
+          <button type="button" className="nav-button" onClick={() => open("account")} aria-label="Account">
+            <AccountIcon />
           </button>
           <button type="button" className="nav-button relative" onClick={() => open("bag")} aria-label={`Shopping bag, ${count} items`}>
             <BagIcon />
@@ -75,9 +82,9 @@ export function Header() {
       <Drawer title="Menu" side="left" open={panel === "menu"} onClose={close}>
         <nav className="mt-6 flex flex-col">
           {navigation.map((item) => (
-            <a key={item.href} href={item.href} onClick={close} className="menu-link">
+            <Link key={item.href} href={item.href} onClick={close} className="menu-link">
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
         <a href="#contact" onClick={close} className="text-link mt-auto self-start">Contact us</a>
@@ -118,11 +125,26 @@ export function Header() {
         )}
       </Drawer>
 
+      <Drawer title="Account" open={panel === "account"} onClose={close}>
+        <p className="mt-6 text-muted">Your saved pieces and shopping bag, in one place.</p>
+        <div className="mt-6 flex flex-col">
+          <button type="button" className="account-link" onClick={() => open("wishlist")}>
+            <span>Wishlist</span>
+            <span className="text-muted tabular-nums">{wishes.length}</span>
+          </button>
+          <button type="button" className="account-link" onClick={() => open("bag")}>
+            <span>Shopping bag</span>
+            <span className="text-muted tabular-nums">{count}</span>
+          </button>
+        </div>
+        <a href="#contact" onClick={close} className="text-link mt-auto self-start">Contact us</a>
+      </Drawer>
+
       <Drawer title="Shopping bag" open={panel === "bag"} onClose={close}>
         {bagged.length === 0 ? (
           <div className="mt-6">
             <p className="text-muted">Your bag is empty.</p>
-            <a href="#women" onClick={close} className="pill mt-6">Discover the selection</a>
+            <Link href="/category/bags" onClick={close} className="pill mt-6">Discover the selection</Link>
           </div>
         ) : (
           <>
@@ -130,9 +152,9 @@ export function Header() {
               {bagged.map((p) => (
                 <Row key={p.id} product={p}>
                   <div className="-ml-3 flex items-center">
-                    <button type="button" className="icon-button" onClick={() => changeQuantity(p.id, -1)} aria-label={`Remove one ${p.name}`}>−</button>
+                    <button type="button" className="icon-button" onClick={() => changeQuantity(p.id, -1)} aria-label={`Remove one ${p.name}, ${p.colour}`}>−</button>
                     <span className="w-6 text-center tabular-nums">{bag[p.id]}</span>
-                    <button type="button" className="icon-button" onClick={() => changeQuantity(p.id, 1)} aria-label={`Add one ${p.name}`}>+</button>
+                    <button type="button" className="icon-button" onClick={() => changeQuantity(p.id, 1)} aria-label={`Add one ${p.name}, ${p.colour}`}>+</button>
                   </div>
                 </Row>
               ))}
