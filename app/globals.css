@@ -12,6 +12,7 @@
 
 @layer base {
   html {
+    interpolate-size: allow-keywords;
     scroll-behavior: smooth;
     scroll-padding-top: 4.5rem;
   }
@@ -269,18 +270,35 @@
   }
   /* The picture holds exactly one carriage, so repeating it makes an endless train. */
   .train {
-    --h: clamp(13rem, 32vw, 34rem);
-    --carriage: calc(var(--h) * 615 / 339);
+    --h: clamp(12.5rem, 25vw, 24rem);
+    --carriage: calc(var(--h) * 1586 / 938);
     position: relative;
-    height: var(--h);
+    padding-top: clamp(1.5rem, 4vw, 3.5rem);
     overflow: hidden;
     background: var(--color-cream);
   }
   .train-strip {
     width: calc(100% + var(--carriage));
-    height: 100%;
+    height: var(--h);
     background: url("/images/original/train.webp") 0 0 / var(--carriage) 100% repeat-x;
     animation: ride 14s linear infinite;
+  }
+  /* Three layers of flakes drift down at different speeds, for depth. */
+  .train-snow {
+    position: absolute;
+    inset: -18rem 0 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle, #fff 1.6px, transparent 2.6px) 0 0 / 9rem 9rem,
+      radial-gradient(circle, rgb(255 255 255 / 0.85) 2.4px, transparent 3.6px) 3rem 4rem / 13rem 12rem,
+      radial-gradient(circle, rgb(255 255 255 / 0.7) 1px, transparent 2px) 5rem 2rem / 5rem 6rem;
+    filter: drop-shadow(0 0 1px rgb(120 140 160 / 0.5));
+    animation: fall 10s linear infinite;
+  }
+  .train-snow + .train-snow {
+    background-size: 7rem 7rem, 11rem 10rem, 4rem 5rem;
+    opacity: 0.7;
+    animation-duration: 16s;
   }
   .train[data-paused="true"] > div {
     animation-play-state: paused;
@@ -367,6 +385,224 @@
     .product-arrow {
       display: none;
     }
+  }
+
+  /* The whole photo opens the product page; the buttons on it sit above the link. */
+  .product-link {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  /* ---------- Product page ---------- */
+  .pdp {
+    display: grid;
+  }
+  .pdp-gallery {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .pdp-photo {
+    position: relative;
+    flex: none;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: #ebeae8;
+    scroll-snap-align: start;
+  }
+  .pdp-photo[data-square="true"] {
+    aspect-ratio: 1;
+  }
+  .pdp-photo img {
+    transition: scale 1.4s var(--ease-silk);
+  }
+  .pdp-photo:hover img {
+    scale: 1.03;
+  }
+  .pdp-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    padding-top: 0.9rem;
+  }
+  .pdp-dots span {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 1rem;
+    background: var(--color-line);
+    transition:
+      width 0.5s var(--ease-silk),
+      background-color 0.5s;
+  }
+  .pdp-dots span[data-on="true"] {
+    width: 1.4rem;
+    background: var(--color-ink);
+  }
+  .pdp-panel {
+    padding: 2rem 1rem 0;
+    animation: rise 1s var(--ease-silk) both;
+  }
+  @media (min-width: 64rem) {
+    .pdp {
+      grid-template-columns: 1fr 1fr;
+    }
+    .pdp-gallery {
+      flex-direction: column;
+      gap: 2px;
+      overflow: visible;
+    }
+    .pdp-dots {
+      display: none;
+    }
+    /* The panel stays beside the photos while they scroll past. */
+    .pdp-panel {
+      position: sticky;
+      top: 4.5rem;
+      align-self: start;
+      width: min(100% - 4rem, 25rem);
+      margin-inline: auto;
+      padding: 3.5rem 0 2rem;
+    }
+  }
+  .pdp-row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.25rem;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 0.92rem;
+    text-align: left;
+  }
+  .pdp-row:disabled {
+    cursor: default;
+  }
+  .pdp-row:not(:disabled):hover > :last-child {
+    color: var(--color-ink);
+  }
+  .pdp-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding: 0.75rem 1rem 0.75rem 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.4rem;
+    font-size: 0.92rem;
+    transition: border-color 0.4s;
+  }
+  .pdp-card:hover {
+    border-color: var(--color-ink);
+  }
+  .pdp-text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    color: var(--color-muted);
+    font-size: 0.92rem;
+    line-height: 1.7;
+  }
+  .pdp-text[data-open="true"] {
+    -webkit-line-clamp: unset;
+  }
+  /* Each section slides open to its own height. */
+  .accordion {
+    border-bottom: 1px solid var(--color-line);
+    font-size: 0.92rem;
+  }
+  .accordion summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 3.25rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .accordion summary::-webkit-details-marker {
+    display: none;
+  }
+  .accordion summary::after {
+    content: "+";
+    font-size: 1.25rem;
+    font-weight: 300;
+    transition: rotate 0.5s var(--ease-silk);
+  }
+  .accordion[open] summary::after {
+    rotate: 45deg;
+  }
+  .accordion::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 0.55s var(--ease-silk),
+      content-visibility 0.55s allow-discrete;
+  }
+  .accordion[open]::details-content {
+    block-size: auto;
+  }
+  .accordion > :not(summary) {
+    padding-bottom: 1.25rem;
+    line-height: 1.7;
+  }
+  .option-card[aria-current="page"] > span:first-child {
+    outline: 1px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  .gift-wrap {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+    margin-top: 6rem;
+    padding: 3rem 1rem;
+  }
+  @media (min-width: 64rem) {
+    .gift-wrap {
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      padding: 3rem 2.25rem 3rem 8%;
+    }
+  }
+  .zoom {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    background: #f4f3f1;
+    animation: appear 0.4s ease both;
+  }
+  .zoom::backdrop {
+    background: #f4f3f1;
+  }
+  .zoom-strip {
+    display: flex;
+    height: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .zoom-strip > li {
+    flex: none;
+    width: 100%;
+    height: 100%;
+    scroll-snap-align: start;
+  }
+  .zoom-arrow {
+    position: absolute;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    translate: 0 -50%;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 12px rgb(0 0 0 / 0.1);
   }
 
   /* ---------- Category page ---------- */
@@ -714,6 +950,11 @@
 @keyframes appear {
   from {
     opacity: 0;
+  }
+}
+@keyframes fall {
+  to {
+    transform: translate(-3rem, 18rem);
   }
 }
 @keyframes pop {

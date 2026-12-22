@@ -9,12 +9,12 @@ import { Drawer } from "./Drawer";
 import { AccountIcon, BagIcon, HeartIcon, MenuIcon, SearchIcon } from "./icons";
 import { useShop } from "./Shop";
 
-function Row({ product, children }: { product: Product; children?: ReactNode }) {
+function Row({ product, children, onOpen }: { product: Product; children?: ReactNode; onOpen?: () => void }) {
   return (
     <li className="flex gap-4 border-b border-line py-4">
       <Image src={product.images[0]} alt={product.alt} width={88} height={110} className="h-[110px] w-[88px] object-cover" />
       <div className="flex flex-1 flex-col">
-        <span>{product.name}</span>
+        <Link href={`/product/${product.id}`} onClick={onOpen} className="self-start hover:underline">{product.name}</Link>
         <span className="text-muted capitalize">{product.colour}</span>
         <span className="text-muted">{formatPrice(product.price)}</span>
         <div className="mt-auto">{children}</div>
@@ -103,7 +103,7 @@ export function Header() {
           <p className="mt-6 text-muted">Nothing matches “{query}”. Try a colour or a type of bag.</p>
         ) : (
           <ul className="mt-2 flex-1 overflow-y-auto">
-            {results.map((p) => <Row key={p.id} product={p}>{addButton(p)}</Row>)}
+            {results.map((p) => <Row key={p.id} product={p} onOpen={close}>{addButton(p)}</Row>)}
           </ul>
         )}
       </Drawer>
@@ -114,7 +114,7 @@ export function Header() {
         ) : (
           <ul className="flex-1 overflow-y-auto">
             {wished.map((p) => (
-              <Row key={p.id} product={p}>
+              <Row key={p.id} product={p} onOpen={close}>
                 <div className="flex flex-wrap gap-x-5">
                   {addButton(p)}
                   <button type="button" className="text-link" onClick={() => toggleWish(p.id)}>Remove</button>
@@ -150,7 +150,7 @@ export function Header() {
           <>
             <ul className="flex-1 overflow-y-auto">
               {bagged.map((p) => (
-                <Row key={p.id} product={p}>
+                <Row key={p.id} product={p} onOpen={close}>
                   <div className="-ml-3 flex items-center">
                     <button type="button" className="icon-button" onClick={() => changeQuantity(p.id, -1)} aria-label={`Remove one ${p.name}, ${p.colour}`}>−</button>
                     <span className="w-6 text-center tabular-nums">{bag[p.id]}</span>

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { formatPrice, type Product } from "@/lib/catalog";
 import { ChevronIcon, HeartIcon } from "./icons";
@@ -21,7 +22,7 @@ export function ProductCard({ product, overlay = false }: { product: Product; ov
   const details = (
     <div className="product-info" data-hidden={overlay && shown > 0}>
       {overlay && product.tag && <p className="text-muted">{product.tag}</p>}
-      <h3>{product.name}</h3>
+      <h3><Link href={`/product/${product.id}`}>{product.name}</Link></h3>
       <p className="text-muted tabular-nums">{formatPrice(product.price)}</p>
     </div>
   );
@@ -49,6 +50,7 @@ export function ProductCard({ product, overlay = false }: { product: Product; ov
             data-shown={i === shown}
           />
         ))}
+        <Link href={`/product/${product.id}`} className="product-link" tabIndex={-1} aria-hidden="true" />
         {overlay && details}
         <button
           type="button"

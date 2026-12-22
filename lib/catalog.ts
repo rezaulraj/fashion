@@ -1,8 +1,9 @@
 import data from "./products.json";
 
-type Family = Omit<Product, "id" | "colour" | "alt" | "images"> & {
-  model: string;
-  noun: string;
+type Family = Omit<Product, "id" | "colour" | "alt" | "images" | "reference" | "gallery" | "look"> & {
+  /** Extra photos for the product page, named public/images/original/{id}-{name}.webp. */
+  gallery?: string[];
+  look?: string;
   colours: string[];
   /** Photos are in public/images/original instead of public/images/products. */
   original?: boolean;
@@ -15,7 +16,13 @@ export const HOUSE = "Velorne";
 
 export type Product = {
   id: string;
+  /** Colours of one design share a model. */
+  model: string;
   name: string;
+  /** What it is, in a few words, e.g. "small monogram top-handle bag". */
+  noun: string;
+  /** Reference number shown on the product page. */
+  reference: string;
   price: number;
   group: string;
   type: string;
@@ -24,6 +31,10 @@ export type Product = {
   alt: string;
   /** The first is the main shot, the second appears on hover. */
   images: string[];
+  /** Photos for the product page: square studio shots when there is a full set, otherwise the card photos. */
+  gallery: { srcs: string[]; square: boolean };
+  /** A styled photo for "Get the set". */
+  look?: string;
 };
 
 /** `category` is the slug of the page the photo opens when clicked. */
@@ -41,21 +52,36 @@ const originals: Record<string, string> = {
   "backpack-onyx": "Discovery MM Backpack",
 };
 
+/** A stable made-up reference such as M46977, so the same product always shows the same number. */
+function reference(id: string) {
+  let n = 7;
+  for (const c of id) n = (n * 31 + c.charCodeAt(0)) % 90000;
+  return `M${10000 + n}`;
+}
+
 export const allProducts: Product[] = families.flatMap((f) =>
   f.colours.map((colour): Product => {
     const id = `${f.model}-${colour}`;
+    const images = f.original || originals[id]
+      ? [1, 2].map((n) => `/images/original/${id}-${n}.webp`)
+      : [1, 2, 3].map((n) => `/images/products/${id}-${n}.webp`);
     return {
       id,
+      model: f.model,
       name: originals[id] ?? f.name,
+      noun: f.noun,
+      reference: reference(id),
       price: f.price,
       group: f.group,
       type: f.type,
       colour,
       tag: f.tag,
       alt: `${colour[0].toUpperCase()}${colour.slice(1)} ${f.noun}`,
-      images: f.original || originals[id]
-        ? [1, 2].map((n) => `/images/original/${id}-${n}.webp`)
-        : [1, 2, 3].map((n) => `/images/products/${id}-${n}.webp`),
+      images,
+      gallery: f.gallery
+        ? { srcs: f.gallery.map((n) => `/images/original/${id}-${n}.webp`), square: true }
+        : { srcs: images, square: false },
+      look: f.look && `/images/original/${id}-${f.look}.webp`,
     };
   }),
 );
@@ -301,3 +327,47 @@ export const navigation = [
 
 const gbp = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
 export const formatPrice = (n: number) => gbp.format(n);
+
+export const getProduct = (id: string) => allProducts.find((p) => p.id === id);
+
+/** The category page a product belongs to: its own group first, then the department that holds it. */
+export const categoryOf = (p: Product) => categories.find((c) => c.groups.length === 1 && c.groups[0] === p.group) ?? categories.find((c) => c.groups.includes(p.group))!;
+
+/** Every colour of the same design, this one included. */
+export const coloursOf = (p: Product) => allProducts.filter((o) => o.model === p.model && o.group === p.group);
+
+/** Other designs of the same type, one per design, in this colour when there is one. */
+export function sizesOf(p: Product) {
+  const others = allProducts.filter((o) => o.type === p.type && o.group === p.group && o.model !== p.model);
+  const models = [...new Set(others.map((o) => o.model))];
+  return models.map((m) => others.find((o) => o.model === m && o.colour === p.colour) ?? others.find((o) => o.model === m)!);
+}
+
+/** Pieces from other departments to wear with it. */
+export function theSet(p: Product) {
+  const groups = ["small-leather-goods", "jewellery", "perfume", "womens-shoes", "belts", "bags"].filter((g) => g !== p.group);
+  return groups.slice(0, 4).map((g, i) => allProducts.filter((o) => o.group === g)[(p.price + i) % 3] ?? allProducts.find((o) => o.group === g)!);
+}
+
+/** Same department, different design, starting next to this one so every product shows different neighbours. */
+export function alsoLike(p: Product) {
+  const same = allProducts.filter((o) => o.group === p.group && o.model !== p.model);
+  const start = Math.max(0, same.findIndex((o) => o.price >= p.price));
+  return [...same.slice(start), ...same.slice(0, start)].filter((o, i, all) => all.findIndex((x) => x.model === o.model) === i).slice(0, 4);
+}
+
+const care: Record<string, string[]> = {
+  bags: ["Coated canvas with natural cowhide trim", "Textile lining", "Gold-colour hardware", "Zip or press-stud closure", "Inside flat pocket"],
+  "small-leather-goods": ["Grained calf leather", "Textile lining", "Card slots and a flat pocket", "Gold-colour hardware"],
+  perfume: ["Eau de parfum", "Refillable glass bottle", "Hand-finished stopper", "Made in France"],
+  jewellery: ["Gold-colour metal", "Engraved house emblem", "Lobster clasp", "Presented in a gift box"],
+  travel: ["Coated canvas with natural cowhide trim", "Reinforced corners", "Detachable shoulder strap", "Name tag"],
+};
+
+/** The written description and feature list for the product page. */
+export function describe(p: Product) {
+  return {
+    text: `The ${p.name} is a ${p.noun}, made in our ateliers with the attention given to every ${HOUSE} piece. Its proportions carry the essentials of the day with ease, while details such as the hand-painted edges and the carefully placed stitching are designed to soften and colour with time, so it becomes more personal with each use.`,
+    features: care[p.group] ?? ["Smooth calf leather", "Hand-painted edges", "Tonal stitching", "Made in Italy"],
+  };
+}

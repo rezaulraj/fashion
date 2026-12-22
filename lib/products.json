@@ -1,5 +1,5 @@
 [
-  { "model": "boston", "name": "Speedy 25 Bag", "price": 1470, "group": "bags", "type": "Speedy", "noun": "monogram top-handle bag with tan trim", "colours": ["espresso"], "original": true, "tag": "Customisable" },
+  { "model": "boston", "name": "Speedy 25 Bag", "price": 1470, "group": "bags", "type": "Speedy", "noun": "monogram top-handle bag with tan trim", "colours": ["espresso"], "original": true, "gallery": ["model", "front", "side", "open", "canvas", "studio", "worn"], "look": "set", "tag": "Customisable" },
   { "model": "dome", "name": "Alma BB Bag", "price": 1480, "group": "bags", "type": "Alma", "noun": "small domed monogram bag with tan trim", "colours": ["espresso"], "original": true, "tag": "Customisable" },
   { "model": "hobo", "name": "Multipass Bag", "price": 2000, "group": "bags", "type": "Multipass", "noun": "slouchy monogram bag with a gold chain", "colours": ["espresso"], "original": true },
   { "model": "metis", "name": "Pochette Métis MM Bag", "price": 2060, "group": "bags", "type": "Métis", "noun": "monogram satchel with a gold lock", "colours": ["espresso"], "original": true },
