@@ -605,6 +605,236 @@
     box-shadow: 0 2px 12px rgb(0 0 0 / 0.1);
   }
 
+  /* ---------- Checkout ---------- */
+  .checkout {
+    width: min(100% - 2rem, 76rem);
+    margin-inline: auto;
+    padding-block: 2.5rem 5rem;
+    animation: rise 0.9s var(--ease-silk) both;
+  }
+  .checkout-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  /* A thin line under each step name fills in as the step is reached. */
+  .checkout-progress {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+    margin-top: 1.75rem;
+    font-size: 0.8rem;
+    color: var(--color-muted);
+  }
+  .checkout-progress li {
+    padding-top: 0.7rem;
+    background:
+      linear-gradient(var(--color-ink), var(--color-ink)) 0 0 / 0 2px no-repeat,
+      linear-gradient(var(--color-line), var(--color-line)) 0 0 / 100% 2px no-repeat;
+    transition:
+      background-size 0.8s var(--ease-silk),
+      color 0.4s;
+  }
+  .checkout-progress li:not([data-state="todo"]) {
+    color: var(--color-ink);
+    background-size:
+      100% 2px,
+      100% 2px;
+  }
+  @media (max-width: 40rem) {
+    .checkout-progress li:not([aria-current]) span {
+      visibility: hidden;
+    }
+  }
+  .checkout-grid {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+  }
+  @media (min-width: 64rem) {
+    .checkout-grid {
+      grid-template-columns: 1fr 24rem;
+      gap: 4.5rem;
+      align-items: start;
+    }
+    .checkout-summary {
+      position: sticky;
+      top: 6.5rem;
+    }
+  }
+  .checkout-summary {
+    padding: 1.75rem;
+    background: #f6f5f3;
+  }
+  .summary-line {
+    display: flex;
+    gap: 1rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .summary-totals {
+    display: grid;
+    gap: 0.6rem;
+    padding-top: 1.25rem;
+    font-size: 0.92rem;
+    color: var(--color-muted);
+  }
+  .summary-totals > div {
+    display: flex;
+    justify-content: space-between;
+  }
+  .summary-totals > div:last-child {
+    margin-top: 0.6rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .summary-totals dd {
+    font-variant-numeric: tabular-nums;
+  }
+  .step {
+    padding-block: 1.6rem;
+    border-bottom: 1px solid var(--color-line);
+    transition: opacity 0.5s;
+  }
+  .step:first-child {
+    padding-top: 0;
+  }
+  .step[data-state="todo"] {
+    opacity: 0.45;
+  }
+  .step-number {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-size: 0.85rem;
+    transition:
+      background-color 0.4s,
+      color 0.4s;
+  }
+  .step[data-state="done"] .step-number {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .step-summary {
+    margin: 0.6rem 0 0 3rem;
+    font-size: 0.9rem;
+    color: var(--color-muted);
+    animation: appear 0.5s ease both;
+  }
+  /* The body slides open and shut to its own height. */
+  .step-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.7s var(--ease-silk),
+      opacity 0.5s;
+  }
+  .step-body > div {
+    overflow: hidden;
+  }
+  .step[data-state="open"] .step-body {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .field {
+    position: relative;
+    display: block;
+    margin-bottom: 1.1rem;
+  }
+  .field :is(input, select, textarea) {
+    width: 100%;
+    min-height: 3.4rem;
+    padding: 1.35rem 1rem 0.45rem;
+    border: 1px solid #cfcbc5;
+    border-radius: 0.35rem;
+    background: #fff;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+  .field textarea {
+    resize: vertical;
+  }
+  .field :is(input, select, textarea):focus {
+    border-color: var(--color-ink);
+    outline: none;
+    box-shadow: 0 0 0 1px var(--color-ink);
+  }
+  .field > span {
+    position: absolute;
+    top: 1.05rem;
+    left: 1rem;
+    color: var(--color-muted);
+    pointer-events: none;
+    transform-origin: 0 0;
+    transition:
+      translate 0.35s var(--ease-silk),
+      scale 0.35s var(--ease-silk);
+  }
+  .field :is(input:not(:placeholder-shown), input:focus, textarea:not(:placeholder-shown), textarea:focus, select) + span {
+    translate: 0 -0.65rem;
+    scale: 0.78;
+  }
+  .field input:user-invalid {
+    border-color: #a3342b;
+  }
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.35rem;
+    cursor: pointer;
+    transition:
+      border-color 0.3s,
+      background-color 0.3s;
+  }
+  .choice:hover {
+    border-color: #a9a49c;
+  }
+  .choice:has(input:checked) {
+    border-color: var(--color-ink);
+    background: #faf9f7;
+  }
+  .choice input {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--color-ink);
+  }
+  .checkout-empty,
+  .confirmation {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6rem 1rem;
+    text-align: center;
+    animation: rise 0.9s var(--ease-silk) both;
+  }
+  .confirm-mark {
+    width: 4.5rem;
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .confirm-mark circle {
+    stroke-dasharray: 151;
+    animation: draw 0.9s var(--ease-silk) both;
+  }
+  .confirm-mark path {
+    --len: 36;
+    stroke-dasharray: 36;
+    animation: draw 0.6s 0.6s var(--ease-silk) both;
+  }
+
   /* ---------- Category page ---------- */
   .category-page {
     padding-top: 4.5rem;
@@ -945,6 +1175,11 @@
 @keyframes ride {
   to {
     transform: translateX(calc(var(--carriage) * -1));
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--len, 151);
   }
 }
 @keyframes appear {

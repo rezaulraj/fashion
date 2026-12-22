@@ -163,6 +163,8 @@ export function Header() {
               <span>Total</span>
               <span className="tabular-nums">{formatPrice(total)}</span>
             </p>
+            <p className="mt-1 text-[0.85rem] text-muted">Complimentary delivery and returns</p>
+            <Link href="/checkout" onClick={close} className="pill pill-solid mt-5 justify-center">Proceed to checkout</Link>
           </>
         )}
       </Drawer>
