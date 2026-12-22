@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import { Fragment, useRef, useState } from "react";
-import { photoTarget, swatches, type Category, type Photo, type Product } from "@/lib/catalog";
+import { photoTarget, swatches, typePhotos, type Category, type Photo, type Product } from "@/lib/catalog";
 import { Drawer } from "./Drawer";
 import { ChevronIcon, FilterIcon } from "./icons";
 import { PhotoLink } from "./PhotoLink";
 import { ProductCard } from "./ProductCard";
 
-const PAGE = 20;
+const PAGE = 32;
 const ALL = "View All";
 const NEW = "New In";
 const sorts = {
@@ -56,6 +56,9 @@ export function CategoryView({ category, products }: { category: Category; produ
 
   // The photo takes two columns and two rows, so it needs four products beside it to leave no holes.
   const hasFeature = visible.length >= 8;
+  // A second photo pushes the wide banner down by two rows.
+  const second = visible.length >= 20 ? category.feature2 : undefined;
+  const bannerAt = second ? 20 : 12;
   const spare = visible.length % 4;
 
   return (
@@ -76,7 +79,7 @@ export function CategoryView({ category, products }: { category: Category; produ
                 <button type="button" className="group block w-full" onClick={() => choose(type)}>
                   <span className="relative block aspect-square overflow-hidden bg-[#ebeae8]">
                     <Image
-                      src={p.images[0]}
+                      src={typePhotos[type] ?? p.images[0]}
                       alt=""
                       fill
                       sizes="(min-width: 1024px) 17vw, 40vw"
@@ -114,7 +117,8 @@ export function CategoryView({ category, products }: { category: Category; produ
           {visible.map((p, i) => (
             <Fragment key={p.id}>
               {i === 4 && hasFeature && <PhotoTile photo={category.feature} category={category} className="col-span-2 row-span-2 aspect-4/5" />}
-              {i === 12 && visible.length >= 16 && (
+              {i === 16 && second && <PhotoTile photo={second} category={category} className="col-span-2 row-span-2 aspect-4/5" />}
+              {i === bannerAt && visible.length >= 16 && (
                 <li className="photo-banner col-span-full">
                   <Image src={category.banner.src} alt={category.banner.alt} fill sizes="100vw" style={{ objectPosition: category.banner.position }} className="banner-image object-cover" />
                   <div>

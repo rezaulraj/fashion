@@ -16,3 +16,7 @@ All photos are CC0 (free for commercial use, no attribution required), from Stoc
 - `house-atelier.jpg`: Hand Jewelry by Kristin Hardwick, https://stocksnap.io/photo/hand-jewelry-VHIX76K7EH
 - `house-shows.jpg`: Urban Heels by Kiki Zhang, https://stocksnap.io/photo/urban-heels-WMA6XJ29UW
 - `house-history.jpg`: Baggage Luggage by Erwan Hesry, https://stocksnap.io/photo/baggage-luggage-IFK3M3WSV4
+
+Everything in `home/` and `products/` is an original 3D render made for this site.
+
+Everything in `original/` is copyright Louis Vuitton Malletier, cropped from screenshots of its website for a personal portfolio study. Not licensed for commercial use.

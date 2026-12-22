@@ -44,8 +44,9 @@ export const Emblem = ({ className }: { className?: string }) => (
 
 /** Gilt corner flourish for the gifting frame. */
 export const Corner = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 160 160" className={className} fill="none" stroke="currentColor" aria-hidden="true">
-    <path d="M160 14H44A30 30 0 0 1 14 44V160M160 20H50A30 30 0 0 1 20 50V160" />
-    <path d="M14 14c9 0 14 5 14 14-9 0-14-5-14-14ZM14 4v20M4 14h20" />
+  <svg viewBox="0 0 260 180" className={className} fill="none" stroke="currentColor" aria-hidden="true">
+    <path d="M18 9H260M18 12.5H250M18 16H240M9 18V180M12.5 18V170M16 18V160" />
+    <path d="M12.5 3l3 6.5 6.5 3-6.5 3-3 6.5-3-6.5-6.5-3 6.5-3z" fill="var(--color-cream)" />
+    <circle cx="12.5" cy="12.5" r="2.5" />
   </svg>
 );

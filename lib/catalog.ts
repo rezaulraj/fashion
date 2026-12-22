@@ -1,4 +1,13 @@
-import families from "./products.json";
+import data from "./products.json";
+
+type Family = Omit<Product, "id" | "colour" | "alt" | "images"> & {
+  model: string;
+  noun: string;
+  colours: string[];
+  /** Photos are in public/images/original instead of public/images/products. */
+  original?: boolean;
+};
+const families: Family[] = data;
 
 // Change BRAND and HOUSE to rename the house across the site. Products live in products.json.
 export const BRAND = "VELORNE";
@@ -13,29 +22,52 @@ export type Product = {
   colour: string;
   tag?: string;
   alt: string;
-  /** Studio shot, styled shot, close-up. */
-  images: [string, string, string];
+  /** The first is the main shot, the second appears on hover. */
+  images: string[];
 };
 
 /** `category` is the slug of the page the photo opens when clicked. */
 export type Photo = { src: string; alt: string; position?: string; category: string };
+
+/** Single colours shown with an original photo and name, inside a family that otherwise uses renders. */
+const originals: Record<string, string> = {
+  "aube-aqua": "Imagination Perfume",
+  "rosier-rose": "Attrape-Rêves Perfume",
+  "ambre-amber": "L’Immensité Perfume",
+  "nocturne-black": "Ombre Nomade Perfume",
+  "wallet-onyx": "Multiple Wallet",
+  "organiser-winter": "Pocket Organiser",
+  "duffle-onyx": "Keepall Bandoulière 55",
+  "backpack-onyx": "Discovery MM Backpack",
+};
 
 export const allProducts: Product[] = families.flatMap((f) =>
   f.colours.map((colour): Product => {
     const id = `${f.model}-${colour}`;
     return {
       id,
-      name: f.name,
+      name: originals[id] ?? f.name,
       price: f.price,
       group: f.group,
       type: f.type,
       colour,
       tag: f.tag,
       alt: `${colour[0].toUpperCase()}${colour.slice(1)} ${f.noun}`,
-      images: [1, 2, 3].map((n) => `/images/products/${id}-${n}.webp`) as Product["images"],
+      images: f.original || originals[id]
+        ? [1, 2].map((n) => `/images/original/${id}-${n}.webp`)
+        : [1, 2, 3].map((n) => `/images/products/${id}-${n}.webp`),
     };
   }),
 );
+
+/** Round-up photos for the row of types at the top of a category page. */
+export const typePhotos: Record<string, string> = {
+  Speedy: "/images/original/type-speedy.webp",
+  Alma: "/images/original/type-alma.webp",
+  Neverfull: "/images/original/type-neverfull.webp",
+  Multipass: "/images/original/type-multipass.webp",
+  Noé: "/images/original/type-noe.webp",
+};
 
 export const swatches: Record<string, string> = {
   aqua: "#a9d8d3",
@@ -45,14 +77,17 @@ export const swatches: Record<string, string> = {
   charcoal: "#474b53",
   cognac: "#9c5028",
   cream: "#eadfc8",
+  espresso: "#3a251c",
   forest: "#2c5746",
   gold: "#cfa350",
   navy: "#22335c",
+  onyx: "#2a2b31",
   rose: "#dba3a0",
   silver: "#c9ccd1",
   tan: "#bd7a45",
   violet: "#bfaedd",
   white: "#ffffff",
+  winter: "#f3f0e9",
 };
 
 const photo = (category: string, name: string, alt: string, position?: string): Photo => ({
@@ -80,6 +115,19 @@ export const photos = {
   perfume: photo("perfume", "perfume.webp", "Three perfume bottles on a ledge in front of an arch", "50% 70%"),
 };
 
+/** Home page photos, in public/images/original. */
+export const homePhotos = {
+  hero: photo("bags", "original/hero.webp", "Woman holding a large brown monogram tote beside a blue train in the steam", "58% 50%"),
+  snow: photo("bags", "original/snow.webp", "Open monogram travel bag on snow, holding a silver wallet and a card case", "50% 50%"),
+  scent: photo("perfume", "original/scent.webp", "Aqua perfume bottle and a navy ribbon in front of an arched window", "28% 50%"),
+  desk: photo("men", "original/desk.webp", "White organiser printed with skiers and pine trees, train tickets and a green notebook under a brass lamp", "50% 50%"),
+  handle: photo("travel", "original/handle.webp", "Tan leather trunk handle on cream leather"),
+  runway: photo("women", "original/runway.webp", "Runway paved with coloured vintage trunks"),
+  bench: photo("bags", "original/bags-bench.webp", "Puppy in a red striped tote on a station bench beside a Christmas tree"),
+  boarding: photo("bags", "original/bags-train.webp", "Woman in a white suit and brown boots boarding a blue train with a small monogram bag"),
+  arts: photo("jewellery", "original/arts.webp", "Louis Vuitton Arts & Culture Program"),
+};
+
 export type Category = {
   slug: string;
   title: string;
@@ -87,12 +135,12 @@ export type Category = {
   groups: string[];
   /** Large photo set inside the product grid. */
   feature: Photo;
+  /** Second large photo, further down a long grid. */
+  feature2?: Photo;
   /** Wide photo with the closing message. */
   banner: Photo;
   heading: string;
   text: string;
-  /** Tile on the home page. */
-  tile?: Photo;
 };
 
 const women = { label: "Women", slug: "women" };
@@ -101,55 +149,55 @@ const men = { label: "Men", slug: "men" };
 export const categories: Category[] = [
   {
     slug: "bags", title: "Handbags", parent: women, groups: ["bags"],
-    feature: photos.satchel, banner: photos.holdall, tile: photos.satchel,
-    heading: "Handbags for every journey",
-    text: "Signature silhouettes in full-grain leather, finished with hand-set gold hardware.",
+    feature: homePhotos.bench, feature2: homePhotos.boarding, banner: homePhotos.snow,
+    heading: "Women’s handbags for holidays",
+    text: "Signature silhouettes with refined details, from the smallest Speedy to a tote that carries everything.",
   },
   {
     slug: "small-leather-goods", title: "Small Leather Goods", parent: men, groups: ["small-leather-goods"],
-    feature: photos.coffee, banner: photos.notes, tile: photos.coffee,
+    feature: photos.coffee, banner: photos.notes,
     heading: "Everyday companions",
     text: "Wallets, organisers and card holders cut from the same leather as our bags.",
   },
   {
     slug: "jewellery", title: "Jewellery", parent: women, groups: ["jewellery"],
-    feature: photos.rings, banner: photos.atelier, tile: photos.rings,
+    feature: photos.rings, banner: photos.atelier,
     heading: "Light, held in metal",
     text: "Rings, hoops and chains shaped around the petals of the house emblem.",
   },
   {
     slug: "travel", title: "Travel", parent: men, groups: ["travel"],
-    feature: photos.suitcase, banner: photos.trunks, tile: photos.suitcase,
+    feature: photos.suitcase, banner: photos.trunks,
     heading: "Made to be carried far",
     text: "Suitcases and duffles with reinforced corners, for weekends and long crossings.",
   },
   {
     slug: "backpacks", title: "Backpacks", parent: men, groups: ["backpacks"],
-    feature: photos.rucksack, banner: photos.traveller, tile: photos.rucksack,
+    feature: photos.rucksack, banner: photos.traveller,
     heading: "Hands free, eyes up",
     text: "Structured leather backpacks with buckled pockets and padded straps.",
   },
   {
     slug: "womens-shoes", title: "Women’s Shoes", parent: women, groups: ["womens-shoes"],
-    feature: photos.heels, banner: photos.coat, tile: photos.heels,
+    feature: photos.heels, banner: photos.coat,
     heading: "A considered step",
     text: "Sculpted pumps and easy sneakers in supple calf leather.",
   },
   {
     slug: "mens-shoes", title: "Men’s Shoes", parent: men, groups: ["mens-shoes"],
-    feature: photos.brogues, banner: photos.brogues, tile: photos.brogues,
+    feature: photos.brogues, banner: photos.brogues,
     heading: "Built from the sole up",
     text: "Loafers and sneakers designed to look better with every wear.",
   },
   {
     slug: "belts", title: "Belts", parent: men, groups: ["belts"],
-    feature: photos.buckle, banner: photos.buckle, tile: photos.buckle,
+    feature: photos.buckle, banner: photos.buckle,
     heading: "The finishing line",
     text: "One strip of leather, one solid buckle, and stitching that follows every edge.",
   },
   {
     slug: "women", title: "Women", groups: ["bags", "womens-shoes", "jewellery"],
-    feature: photos.coat, banner: photos.holdall,
+    feature: homePhotos.boarding, banner: homePhotos.snow,
     heading: "The women’s collection",
     text: "Handbags, shoes and jewellery designed to be worn together.",
   },
@@ -190,23 +238,35 @@ export function productsIn({ groups }: Category) {
 
 const pick = (...ids: string[]) => ids.map((id) => allProducts.find((p) => p.id === id)!);
 
+/** The eight tiles in the framed panel on the home page. */
+export const tiles = [
+  { title: "Women’s Bags", href: "/category/bags", src: "/images/original/women-bags.webp" },
+  { title: "Women’s Small Leather Goods", href: "/category/small-leather-goods", src: "/images/original/women-small-leather.webp" },
+  { title: "Women’s Accessories", href: "/category/jewellery", src: "/images/original/women-accessories.webp" },
+  { title: "Travel", href: "/category/travel", src: "/images/original/travel.webp" },
+  { title: "Men’s Bags", href: "/category/backpacks", src: "/images/original/men-bags.webp" },
+  { title: "Men’s Wallets and Small Leather Goods", href: "/category/small-leather-goods", src: "/images/original/men-small-leather.webp" },
+  { title: "Men’s Shoes", href: "/category/mens-shoes", src: "/images/original/men-shoes.webp" },
+  { title: "Men’s Accessories", href: "/category/belts", src: "/images/original/men-accessories.webp" },
+];
+
 export const collections = [
   {
     id: "women",
     title: "Emblematic creations",
     eyebrow: "Women",
-    banner: photos.holdall,
-    products: pick("tote-cognac", "hobo-burgundy", "pochette-forest", "dome-cream"),
+    banner: homePhotos.snow,
+    products: pick("boston-espresso", "hobo-espresso", "pochette-espresso", "dome-espresso"),
     links: [
       { label: "Discover the selection", href: "/category/bags" },
-      { label: "Explore women’s shoes", href: "/category/womens-shoes" },
+      { label: "Explore small leather goods", href: "/category/small-leather-goods" },
     ],
   },
   {
     id: "perfume",
     title: "Iconic compositions",
     eyebrow: "Perfume",
-    banner: photos.perfume,
+    banner: homePhotos.scent,
     products: pick("aube-aqua", "rosier-rose", "ambre-amber", "nocturne-black"),
     links: [{ label: "Discover perfumes", href: "/category/perfume" }],
   },
@@ -214,19 +274,19 @@ export const collections = [
     id: "men",
     title: "Signature pieces",
     eyebrow: "Men",
-    banner: { ...photos.notes, position: "50% 35%", category: "men" },
-    products: pick("wallet-charcoal", "organiser-tan", "duffle-charcoal", "backpack-forest"),
+    banner: homePhotos.desk,
+    products: pick("wallet-onyx", "organiser-winter", "duffle-onyx", "backpack-onyx"),
     links: [
-      { label: "Explore travel", href: "/category/travel" },
+      { label: "Explore city bags", href: "/category/backpacks" },
       { label: "Explore small leather goods", href: "/category/small-leather-goods" },
     ],
   },
 ];
 
 export const house = [
-  { title: "History of the House", photo: photos.trunks, link: "Explore travel", href: "/category/travel" },
-  { title: "Fashion Shows", photo: photos.coat, link: "Discover the collection", href: "/category/women" },
-  { title: "The Atelier", photo: photos.atelier, link: "See the jewellery", href: "/category/jewellery" },
+  { title: "History of the House", photo: homePhotos.handle, link: "Explore", href: "/category/travel" },
+  { title: "Fashion Shows", photo: homePhotos.runway, link: "Discover", href: "/category/women" },
+  { title: "Arts & Culture Program", photo: homePhotos.arts, link: "The program", href: "/category/jewellery" },
 ];
 
 export const navigation = [
